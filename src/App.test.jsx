@@ -8,10 +8,6 @@ import { AuthProvider } from './context/AuthContext.jsx';
 
 vi.mock('./api/client.js', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
-import App from './App.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
-import { storeAuth } from './api/authStorage.js';
-
 function renderAt(path) {
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -24,6 +20,7 @@ function renderAt(path) {
 
 describe('App routing', () => {
   beforeEach(() => vi.clearAllMocks());
+
   it('sends anonymous visitors to the login page', () => {
     renderAt('/dashboard');
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
@@ -42,9 +39,5 @@ describe('App routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Welcome, Sam' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
-  it('lets a signed-in user reach the dashboard', () => {
-    storeAuth({ token: 't', user: { name: 'Sam', email: 'sam@campus.edu', role: 'USER' } });
-    renderAt('/dashboard');
-    expect(screen.getByRole('heading', { name: 'Welcome, Sam' })).toBeInTheDocument();
   });
 });
