@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar() {
@@ -5,7 +6,15 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <span className="brand">CampusFix</span>
+      <div className="nav-left">
+        <span className="brand">CampusFix</span>
+        {user && (
+          <nav className="nav-links">
+            <NavLink to="/dashboard">Dashboard</NavLink>
+            <NavLink to="/requests/new">New request</NavLink>
+          </nav>
+        )}
+      </div>
       {user && (
         <div className="user">
           <span>{user.name}</span>
