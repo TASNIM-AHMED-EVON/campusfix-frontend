@@ -2,8 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
+import client from '../api/client.js';
 import { AuthContext } from '../context/AuthContext.jsx';
 import Navbar from './Navbar.jsx';
+
+vi.mock('../api/client.js', () => ({ default: { get: vi.fn() } }));
 
 function renderNavbar(user, logout = vi.fn()) {
   return render(
@@ -16,6 +19,11 @@ function renderNavbar(user, logout = vi.fn()) {
 }
 
 describe('Navbar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    client.get.mockResolvedValue({ data: { count: 0 } });
+  });
+
   it('shows the user name and role', () => {
     renderNavbar({ name: 'Ada', role: 'ADMIN' });
 
@@ -32,16 +40,34 @@ describe('Navbar', () => {
     expect(logout).toHaveBeenCalledTimes(1);
   });
 
-  it('links to the dashboard and the new request page', () => {
+  it('links to the dashboard, new request and notifications pages', () => {
     renderNavbar({ name: 'Sam', role: 'USER' });
 
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
     expect(screen.getByRole('link', { name: 'New request' })).toHaveAttribute('href', '/requests/new');
+    expect(screen.getByRole('link', { name: /Notifications/ })).toHaveAttribute('href', '/notifications');
   });
 
-  it('hides the links when nobody is signed in', () => {
+  it('shows the number of unread notifications', async () => {
+    client.get.mockResolvedValue({ data: { count: 3 } });
+
+    renderNavbar({ name: 'Sam', role: 'USER' });
+
+    expect(await screen.findByLabelText('3 unread')).toHaveTextContent('3');
+    expect(client.get).toHaveBeenCalledWith('/api/notifications/unread-count');
+  });
+
+  it('shows no badge when everything has been read', async () => {
+    renderNavbar({ name: 'Sam', role: 'USER' });
+
+    await screen.findByRole('link', { name: /Notifications/ });
+    expect(screen.queryByLabelText(/unread/)).not.toBeInTheDocument();
+  });
+
+  it('does not ask for notifications when nobody is signed in', () => {
     renderNavbar(null);
 
+    expect(client.get).not.toHaveBeenCalled();
     expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument();
   });
 });
