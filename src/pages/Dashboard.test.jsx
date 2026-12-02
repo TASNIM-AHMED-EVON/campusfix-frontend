@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import client from '../api/client.js';
 import { AuthContext } from '../context/AuthContext.jsx';
@@ -14,7 +15,9 @@ const request = (overrides) => ({
 function renderDashboard(role = 'USER') {
   return render(
     <AuthContext.Provider value={{ user: { name: 'Sam', role } }}>
-      <Dashboard />
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
     </AuthContext.Provider>,
   );
 }
@@ -73,5 +76,13 @@ describe('Dashboard', () => {
     renderDashboard('ADMIN');
 
     expect(await screen.findByText(/All requests, most urgent first/)).toBeInTheDocument();
+  });
+
+  it('links each request to its details page', async () => {
+    client.get.mockResolvedValue({ data: [request({ id: 42 })] });
+
+    renderDashboard();
+
+    expect(await screen.findByRole('link', { name: 'Wi-Fi down' })).toHaveAttribute('href', '/requests/42');
   });
 });

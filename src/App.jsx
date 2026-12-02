@@ -5,6 +5,7 @@ import CreateRequest from './pages/CreateRequest.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
 import Notifications from './pages/Notifications.jsx';
+import RequestDetails from './pages/RequestDetails.jsx';
 import Register from './pages/Register.jsx';
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/requests/new" element={<CreateRequest />} />
+        <Route path="/requests/:id" element={<RequestDetails />} />
         <Route path="/notifications" element={<Notifications />} />
       </Route>
 

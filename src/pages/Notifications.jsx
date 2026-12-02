@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import client from '../api/client.js';
 import { errorMessage } from '../api/errors.js';
 import { NOTIFICATIONS_CHANGED } from '../hooks/useUnreadCount.js';
@@ -51,6 +52,9 @@ export default function Notifications() {
               <strong>{item.title}</strong>
               <p>{item.message}</p>
               <small>{new Date(item.createdAt).toLocaleString()}</small>
+              {item.requestId && (
+                <p><Link to={`/requests/${item.requestId}`}>View request</Link></p>
+              )}
             </div>
             {!item.read && (
               <button className="btn btn-secondary" onClick={() => markAsRead(item.id)}>
