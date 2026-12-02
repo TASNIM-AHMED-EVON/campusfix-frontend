@@ -5,6 +5,9 @@ import client from '../api/client.js';
 import RequestDetails from './RequestDetails.jsx';
 
 vi.mock('../api/client.js', () => ({ default: { get: vi.fn() } }));
+vi.mock('../components/RequestActions.jsx', () => ({
+  default: ({ request }) => <div>actions panel for request {request.id}</div>,
+}));
 
 const request = {
   id: 10, title: 'Wi-Fi down', description: 'Wi-Fi is not working in the lab', categoryId: 3, categoryName: 'NETWORK',
@@ -99,5 +102,13 @@ describe('RequestDetails page', () => {
     renderPage();
 
     expect(await screen.findByRole('link', { name: /Back to dashboard/ })).toHaveAttribute('href', '/dashboard');
+  });
+
+  it('shows the actions panel for the loaded request', async () => {
+    client.get.mockResolvedValue({ data: request });
+
+    renderPage();
+
+    expect(await screen.findByText('actions panel for request 10')).toBeInTheDocument();
   });
 });
