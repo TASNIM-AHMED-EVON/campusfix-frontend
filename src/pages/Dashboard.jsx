@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import client from '../api/client.js';
 import { errorMessage } from '../api/errors.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -88,7 +89,7 @@ export default function Dashboard() {
                     {requests.map((request) => (
                       <tr key={request.id}>
                         <td>{request.id}</td>
-                        <td>{request.title}</td>
+                        <td><Link to={`/requests/${request.id}`}>{request.title}</Link></td>
                         <td>{request.categoryName}</td>
                         <td>{[request.building, request.room].filter(Boolean).join(', ')}</td>
                         <td>
