@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import client from '../api/client.js';
 import { NOTIFICATIONS_CHANGED } from '../hooks/useUnreadCount.js';
@@ -13,13 +14,19 @@ const unread = {
 };
 const read = { id: 4, title: 'Work started', message: 'Request #10 is now IN_PROGRESS.', requestId: 10, read: true, createdAt: '2026-11-25T10:00:00Z' };
 
+const renderPage = () => render(
+  <MemoryRouter>
+    <Notifications />
+  </MemoryRouter>,
+);
+
 describe('Notifications page', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('lists the notifications and only offers to mark unread ones as read', async () => {
     client.get.mockResolvedValue({ data: [unread, read] });
 
-    render(<Notifications />);
+    renderPage();
 
     expect(await screen.findByText('Request resolved')).toBeInTheDocument();
     expect(screen.getByText('Work started')).toBeInTheDocument();
@@ -32,7 +39,7 @@ describe('Notifications page', () => {
     const listener = vi.fn();
     window.addEventListener(NOTIFICATIONS_CHANGED, listener);
     const user = userEvent.setup();
-    render(<Notifications />);
+    renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Mark as read' }));
 
@@ -45,7 +52,7 @@ describe('Notifications page', () => {
   it('shows an empty state', async () => {
     client.get.mockResolvedValue({ data: [] });
 
-    render(<Notifications />);
+    renderPage();
 
     expect(await screen.findByText('No notifications yet.')).toBeInTheDocument();
   });
@@ -53,7 +60,7 @@ describe('Notifications page', () => {
   it('shows an error when the notifications cannot be loaded', async () => {
     client.get.mockRejectedValue({ response: { status: 500, data: { message: 'An unexpected error occurred' } } });
 
-    render(<Notifications />);
+    renderPage();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('An unexpected error occurred');
   });
@@ -62,11 +69,28 @@ describe('Notifications page', () => {
     client.get.mockResolvedValue({ data: [unread] });
     client.put.mockRejectedValue({ response: { status: 403, data: { message: 'This notification belongs to another user' } } });
     const user = userEvent.setup();
-    render(<Notifications />);
+    renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Mark as read' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('belongs to another user');
     expect(screen.getByRole('button', { name: 'Mark as read' })).toBeInTheDocument();
+  });
+
+  it('links a notification to its request', async () => {
+    client.get.mockResolvedValue({ data: [unread] });
+
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'View request' })).toHaveAttribute('href', '/requests/10');
+  });
+
+  it('shows no link when the notification has no request', async () => {
+    client.get.mockResolvedValue({ data: [{ ...unread, requestId: null }] });
+
+    renderPage();
+
+    await screen.findByText('Request resolved');
+    expect(screen.queryByRole('link', { name: 'View request' })).not.toBeInTheDocument();
   });
 });
