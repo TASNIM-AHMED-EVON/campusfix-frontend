@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import client from '../api/client.js';
 import { errorMessage } from '../api/errors.js';
+import RequestActions from '../components/RequestActions.jsx';
 
 const humanize = (value) => {
   const text = value.toLowerCase().replace('_', ' ');
@@ -68,6 +69,8 @@ export default function RequestDetails() {
               </span>
             </div>
           </div>
+
+          <RequestActions request={request} onUpdated={setRequest} />
 
           <div className="card">
             <dl className="details">
