@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import client from '../api/client.js';
 import { errorMessage } from '../api/errors.js';
 import RequestActions from '../components/RequestActions.jsx';
+import FeedbackPanel from '../components/FeedbackPanel.jsx';
 import RequestManageActions from '../components/RequestManageActions.jsx';
 
 const humanize = (value) => {
@@ -73,6 +74,7 @@ export default function RequestDetails() {
 
           <RequestActions request={request} onUpdated={setRequest} />
           <RequestManageActions request={request} />
+          <FeedbackPanel request={request} />
 
           <div className="card">
             <dl className="details">

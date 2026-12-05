@@ -6,6 +6,7 @@ import RequestDetails from './RequestDetails.jsx';
 
 vi.mock('../api/client.js', () => ({ default: { get: vi.fn() } }));
 vi.mock('../components/RequestManageActions.jsx', () => ({ default: () => null }));
+vi.mock('../components/FeedbackPanel.jsx', () => ({ default: () => null }));
 vi.mock('../components/RequestActions.jsx', () => ({
   default: ({ request }) => <div>actions panel for request {request.id}</div>,
 }));

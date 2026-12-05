@@ -138,3 +138,24 @@ a.btn:hover { text-decoration: none; }
 .check { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
 .check-grid { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.5rem 0; }
 .specialist-note { color: var(--muted); font-size: 0.85rem; }
+
+/* ---------- feedback stars ---------- */
+.stars { display: inline-flex; gap: 0.15rem; font-size: 1.5rem; line-height: 1; }
+.star { color: #d0d5dd; }
+.star.filled { color: #f5a623; }
+.star-button { border: 0; background: transparent; padding: 0.1rem; cursor: pointer; font: inherit; }
+.star-button:focus-visible { outline: 2px solid var(--primary); border-radius: 4px; }
+.feedback-comment { margin: 0.5rem 0 0; }
+
+/* ---------- analytics ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.kpi-value { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.kpi-label { color: var(--muted); font-size: 0.85rem; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.chart-grid .card { margin-bottom: 0; }
+.bar-row { display: grid; grid-template-columns: 7.5rem 1fr 2.5rem; align-items: center; gap: 0.6rem; margin: 0.35rem 0; font-size: 0.9rem; }
+.bar-track { background: #eef1f6; border-radius: 999px; height: 0.7rem; overflow: hidden; }
+.bar-fill { background: var(--primary); height: 100%; border-radius: 999px; min-width: 0; }
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
