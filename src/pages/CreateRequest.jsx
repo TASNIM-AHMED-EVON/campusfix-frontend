@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import client from '../api/client.js';
 import { errorMessage } from '../api/errors.js';
 
@@ -23,7 +23,11 @@ const EMPTY_FORM = {
 
 const capitalize = (value) => value.charAt(0) + value.slice(1).toLowerCase();
 
+/** Creates a request, or edits one when the route has an id (/requests/:id/edit). */
 export default function CreateRequest() {
+  const { id } = useParams();
+  const editing = Boolean(id);
+  const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [form, setForm] = useState(EMPTY_FORM);
@@ -41,6 +45,30 @@ export default function CreateRequest() {
       active = false;
     };
   }, []);
+
+  // Editing starts from what is stored on the request
+  useEffect(() => {
+    if (!editing) {
+      return undefined;
+    }
+    let active = true;
+    client
+      .get(`/api/requests/${id}`)
+      .then(({ data }) => active && setForm({
+        categoryId: String(data.categoryId),
+        title: data.title,
+        description: data.description,
+        building: data.building,
+        floor: data.floor ?? '',
+        room: data.room ?? '',
+        severity: data.severity,
+        affectedPeople: String(data.affectedPeople),
+      }))
+      .catch((err) => active && setLoadError(errorMessage(err, 'Could not load this request.')));
+    return () => {
+      active = false;
+    };
+  }, [editing, id]);
 
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
 
@@ -60,7 +88,7 @@ export default function CreateRequest() {
 
     setSubmitting(true);
     try {
-      const { data } = await client.post('/api/requests', {
+      const body = {
         categoryId: Number(form.categoryId),
         title: form.title.trim(),
         description: form.description.trim(),
@@ -69,10 +97,18 @@ export default function CreateRequest() {
         room: form.room.trim() || undefined,
         severity: form.severity,
         affectedPeople: people,
-      });
+      };
+      if (editing) {
+        await client.put(`/api/requests/${id}`, body);
+        navigate(`/requests/${id}`);
+        return;
+      }
+      const { data } = await client.post('/api/requests', body);
       setCreated(data);
     } catch (err) {
-      setError(errorMessage(err, 'Could not submit the request. Please try again.'));
+      setError(errorMessage(err, editing
+        ? 'Could not save the changes. Please try again.'
+        : 'Could not submit the request. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -105,8 +141,12 @@ export default function CreateRequest() {
 
   return (
     <section>
-      <h1>Report a problem</h1>
-      <p className="subtitle">Tell us what is wrong and where. We calculate the priority automatically.</p>
+      <h1>{editing ? `Edit request #${id}` : 'Report a problem'}</h1>
+      <p className="subtitle">
+        {editing
+          ? 'You can change a request until an administrator assigns it. The priority is recalculated.'
+          : 'Tell us what is wrong and where. We calculate the priority automatically.'}
+      </p>
 
       {loadError && <div className="alert" role="alert">{loadError}</div>}
 
@@ -166,7 +206,7 @@ export default function CreateRequest() {
         </div>
 
         <button className="btn" type="submit" disabled={submitting}>
-          {submitting ? 'Submitting...' : 'Submit request'}
+          {submitting ? (editing ? 'Saving...' : 'Submitting...') : (editing ? 'Save changes' : 'Submit request')}
         </button>
       </form>
     </section>

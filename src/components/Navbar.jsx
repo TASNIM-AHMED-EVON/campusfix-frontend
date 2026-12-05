@@ -14,6 +14,7 @@ export default function Navbar() {
           <nav className="nav-links">
             <NavLink to="/dashboard">Dashboard</NavLink>
             <NavLink to="/requests/new">New request</NavLink>
+            {user.role === 'ADMIN' && <NavLink to="/manage">Manage</NavLink>}
             <NavLink to="/notifications">
               Notifications
               {unread > 0 && <span className="count-badge" aria-label={`${unread} unread`}>{unread}</span>}

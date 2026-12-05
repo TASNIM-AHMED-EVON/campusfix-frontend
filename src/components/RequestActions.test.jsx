@@ -152,4 +152,29 @@ describe('RequestActions', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid status transition');
     expect(onUpdated).not.toHaveBeenCalled();
   });
+
+  it('lists the specialists for the request category first and marks them', async () => {
+    client.get.mockImplementation((url) => {
+      if (url === '/api/users/me') {
+        return Promise.resolve({ data: { id: 3, role: 'ADMIN' } });
+      }
+      return Promise.resolve({ data: [
+        { id: 7, name: 'Rafi Hasan', openRequests: 2, specialties: [{ id: 1, name: 'PLUMBING' }] },
+        { id: 8, name: 'Tania Akter', openRequests: 0, specialties: [{ id: 3, name: 'NETWORK' }] },
+      ] });
+    });
+    render(
+      <AuthContext.Provider value={{ user: { name: 'Tester', role: 'ADMIN' } }}>
+        <RequestActions request={{ ...baseRequest, categoryId: 3 }} onUpdated={vi.fn()} />
+      </AuthContext.Provider>,
+    );
+
+    await screen.findByRole('option', { name: /Tania Akter/ });
+    const options = screen.getAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual([
+      'Select a staff member',
+      'Tania Akter (0 open) - specialist',
+      'Rafi Hasan (2 open)',
+    ]);
+  });
 });
