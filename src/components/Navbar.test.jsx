@@ -70,4 +70,13 @@ describe('Navbar', () => {
     expect(client.get).not.toHaveBeenCalled();
     expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument();
   });
+
+  it('shows the Manage link to admins only', () => {
+    const { unmount } = renderNavbar({ name: 'Ada', role: 'ADMIN' });
+    expect(screen.getByRole('link', { name: 'Manage' })).toHaveAttribute('href', '/manage');
+    unmount();
+
+    renderNavbar({ name: 'Sam', role: 'USER' });
+    expect(screen.queryByRole('link', { name: 'Manage' })).not.toBeInTheDocument();
+  });
 });

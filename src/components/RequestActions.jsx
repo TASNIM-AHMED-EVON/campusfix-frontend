@@ -19,6 +19,10 @@ export default function RequestActions({ request, onUpdated }) {
   const [error, setError] = useState('');
 
   const canAssign = user.role === 'ADMIN' && request.status === 'SUBMITTED';
+
+  // Staff who specialise in this request's category come first and are marked
+  const isSpecialist = (member) => (member.specialties ?? []).some((category) => category.id === request.categoryId);
+  const sortedStaff = [...staff].sort((a, b) => Number(isSpecialist(b)) - Number(isSpecialist(a)));
   const isAssignedStaff = user.role === 'MAINTENANCE' && me?.id === request.assignedStaffId;
   const isRequester = me?.id === request.requesterId;
 
@@ -92,9 +96,9 @@ export default function RequestActions({ request, onUpdated }) {
             <label htmlFor="staff">Assign to</label>
             <select id="staff" required value={staffId} onChange={(e) => setStaffId(e.target.value)}>
               <option value="">Select a staff member</option>
-              {staff.map((member) => (
+              {sortedStaff.map((member) => (
                 <option key={member.id} value={member.id}>
-                  {member.name} ({member.openRequests} open)
+                  {member.name} ({member.openRequests} open){isSpecialist(member) ? ' - specialist' : ''}
                 </option>
               ))}
             </select>
