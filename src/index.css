@@ -121,3 +121,20 @@ a.btn:hover { text-decoration: none; }
 .actions-panel h2 { font-size: 1.1rem; }
 .actions-panel form { display: grid; gap: 0.75rem; margin-bottom: 0.75rem; }
 .actions-panel .actions { margin-top: 0; }
+
+/* ---------- admin management page ---------- */
+.tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0 0 1rem; border-bottom: 1px solid var(--border); }
+.tab {
+  padding: 0.5rem 0.9rem; border: 0; border-bottom: 2px solid transparent; background: transparent;
+  color: var(--muted); font-size: 0.95rem; font-weight: 600; cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.inline-form h2 { font-size: 1.1rem; }
+.row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.btn-small { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+.btn-danger { background: var(--danger); }
+.btn-danger:hover:not(:disabled) { background: #912018; }
+.check { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+.check-grid { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.5rem 0; }
+.specialist-note { color: var(--muted); font-size: 0.85rem; }
